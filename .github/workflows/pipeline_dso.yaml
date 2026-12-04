@@ -1,0 +1,48 @@
+# Add a branch ruleset requiring pull requests to protected branches.
+name: Application DevSecOps Pipeline
+
+on:
+  pull_request:
+    branches:
+      - main
+      - develop
+      - 'release/**'
+  push:
+    branches:
+      - '**'
+  schedule:
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dso-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  devsecops:
+    name: Run central DevSecOps workflow
+    permissions:
+      actions: read
+      contents: read
+      id-token: write
+      pull-requests: read
+      security-events: write
+    uses: khairulrezz4/my-devsecops-project/.github/workflows/DEVSECOPS_WORKFLOW_MAIN.yml@68c734acbf97dabd9094f810725dfa82dff68cff # main, PR #8
+    with:
+      runtime: node
+      runtime-version: '22'
+      working-directory: rf-password-manager
+      install-command: npm ci
+      build-command: npm run build
+      skip-tests: true
+      artifact-path: rf-password-manager/dist
+      artifact-name: rf-password-manager-dist
+      codeql-languages: javascript-typescript,python
+      dependency-severity-threshold: high
+      deploy-enabled: false
+      deploy-environment: ''
+      deploy-script: ''
+      deploy-branches: refs/heads/main
