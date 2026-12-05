@@ -10,6 +10,8 @@ on:
   push:
     branches:
       - '**'
+    tags:
+      - 'v*'
   schedule:
     - cron: '0 3 * * 1'
   workflow_dispatch:
@@ -30,7 +32,7 @@ jobs:
       id-token: write
       pull-requests: read
       security-events: write
-    uses: khairulrezz4/my-devsecops-project/.github/workflows/DEVSECOPS_WORKFLOW_MAIN.yml@68c734acbf97dabd9094f810725dfa82dff68cff # main, PR #8
+    uses: khairulrezz4/my-devsecops-project/.github/workflows/DEVSECOPS_WORKFLOW_MAIN.yml@REPLACE_WITH_RELEASE_SHA
     with:
       runtime: node
       runtime-version: '22'
@@ -43,6 +45,29 @@ jobs:
       codeql-languages: javascript-typescript,python
       dependency-severity-threshold: high
       deploy-enabled: false
-      deploy-environment: ''
-      deploy-script: ''
-      deploy-branches: refs/heads/main
+
+  api-image:
+    name: Build and publish phishing API image
+    needs: devsecops
+    permissions:
+      contents: read
+      packages: write
+    uses: khairulrezz4/my-devsecops-project/.github/workflows/reusable-container.yml@REPLACE_WITH_RELEASE_SHA
+    with:
+      context: ML
+      image-name: phishing-api
+      push: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) }}
+      severity-threshold: high
+
+  extension-release:
+    name: Publish extension release
+    needs: devsecops
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      actions: read
+      contents: write
+    uses: khairulrezz4/my-devsecops-project/.github/workflows/reusable-release.yml@REPLACE_WITH_RELEASE_SHA
+    with:
+      artifact-name: rf-password-manager-dist
+      artifact-sha256: ${{ needs.devsecops.outputs['artifact-sha256'] }}
+      asset-name: rf-password-manager.zip

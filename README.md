@@ -42,10 +42,26 @@ The following files exceed GitHub's size limits and are hosted on Google Drive. 
 
 ---
 
+## 🐳 Run With Docker (No Python Setup)
+
+Each push to `main` publishes the backend image, with the model built in, to GitHub Container Registry. Each `v*` tag also attaches the built extension to a [GitHub release](../../releases).
+
+```bash
+docker run -d --name phishing-api -p 127.0.0.1:5000:5000 \
+  ghcr.io/khairulrezz4/machine-learning-based-phishing-detection-on-a-browser-password-manager-extension/phishing-api:main
+curl http://127.0.0.1:5000/health
+```
+
+Keep the `127.0.0.1:` prefix. Without it, the API is reachable from your whole network.
+
+For the extension, download `rf-password-manager.zip` from the latest release, unzip it, and load the folder with "Load unpacked" (step 4 below).
+
+---
+
 ## 🚀 Quick Start
 
 ### Prerequisites
-- Python 3.8+
+- Python 3.10+
 - Node.js 14+
 - Google Chrome/Chromium browser
 - Git

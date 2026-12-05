@@ -1,0 +1,5 @@
+*
+!requirements.txt
+!server.py
+!pipeline_phishing.py
+!model_config.json
