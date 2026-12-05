@@ -3,7 +3,7 @@ flask-cors==6.0.5
 joblib==1.4.2
 numpy==2.2.6
 pandas==2.2.3
-requests==2.32.3
+requests==2.33.0
 scikit-learn==1.7.2
 matplotlib==3.9.4
 seaborn==0.13.2
