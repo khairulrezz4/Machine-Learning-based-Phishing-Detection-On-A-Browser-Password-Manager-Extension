@@ -7,7 +7,12 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 COPY requirements.txt .
-RUN pip install --no-cache-dir --only-binary=:all: -r requirements.txt
+# Debian fixes not yet in the base digest; pip is removed because it is unused at runtime and vendors vulnerable urllib3/msgpack/setuptools.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends --only-upgrade openssl openssl-provider-legacy libssl3t64 libzstd1 \
+    && rm -rf /var/lib/apt/lists/* \
+    && pip install --no-cache-dir --only-binary=:all: -r requirements.txt \
+    && pip uninstall -y pip
 
 COPY server.py pipeline_phishing.py model_config.json ./
 # Model is too large for git; it is a release asset, pinned by SHA-256.
