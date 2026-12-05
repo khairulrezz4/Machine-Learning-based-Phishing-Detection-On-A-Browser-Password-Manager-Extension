@@ -439,9 +439,9 @@ VERIFY:
    - Example: "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6"
    
 ✅ All IVs are unique:
-   - Credential 1 IV: "a7f3e1d9c4b2a5e8..."
-   - Credential 2 IV: "9b5d2f7a4c8e1b3d..."
-   - Credential 3 IV: "3e8a1c6f9d4b7e2a..."
+   - Credential 1 IV: "IV_1_HEX"
+   - Credential 2 IV: "IV_2_HEX"
+   - Credential 3 IV: "IV_3_HEX"
    - NO duplicates found
    
 ✅ Randomness check:
