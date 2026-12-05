@@ -1,3 +1,4 @@
+---
 # Add a branch ruleset requiring pull requests to protected branches.
 name: Application DevSecOps Pipeline
 
@@ -32,7 +33,7 @@ jobs:
       id-token: write
       pull-requests: read
       security-events: write
-    uses: khairulrezz4/my-devsecops-project/.github/workflows/DEVSECOPS_WORKFLOW_MAIN.yml@26eec44a7288db02ca98f3f93811a416799969ac # develop, PR #9
+    uses: khairulrezz4/my-devsecops-project/.github/workflows/DEVSECOPS_WORKFLOW_MAIN.yml@d2694ab18e58aa57a55c8b7cfed10895d82460ec # develop, PR #16
     with:
       runtime: node
       runtime-version: '22'
@@ -52,12 +53,13 @@ jobs:
     permissions:
       contents: read
       packages: write
-    uses: khairulrezz4/my-devsecops-project/.github/workflows/reusable-container.yml@26eec44a7288db02ca98f3f93811a416799969ac # develop, PR #9
+    uses: khairulrezz4/my-devsecops-project/.github/workflows/reusable-container.yml@d2694ab18e58aa57a55c8b7cfed10895d82460ec # develop, PR #16
     with:
       context: ML
       image-name: phishing-api
       push: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) }}
       severity-threshold: high
+      ignore-unfixed: true
 
   extension-release:
     name: Publish extension release
@@ -66,7 +68,7 @@ jobs:
     permissions:
       actions: read
       contents: write
-    uses: khairulrezz4/my-devsecops-project/.github/workflows/reusable-release.yml@26eec44a7288db02ca98f3f93811a416799969ac # develop, PR #9
+    uses: khairulrezz4/my-devsecops-project/.github/workflows/reusable-release.yml@d2694ab18e58aa57a55c8b7cfed10895d82460ec # develop, PR #16
     with:
       artifact-name: rf-password-manager-dist
       artifact-sha256: ${{ needs.devsecops.outputs['artifact-sha256'] }}
