@@ -2,7 +2,9 @@
 
 A Chrome browser extension that integrates machine learning-based phishing detection directly into a password manager. The system uses a Random Forest classifier to identify phishing URLs in real-time and alerts users with risk indicators.
 
-**GitHub Repository:** [khairulrezz4/Random-Forest-Phishing-Detection-on-Browser-Password-Manager-Extension-2025](https://github.com/khairulrezz4/Random-Forest-Phishing-Detection-on-Browser-Password-Manager-Extension-2025)
+**GitHub Repository:** [khairulrezz4/Machine-Learning-based-Phishing-Detection-On-A-Browser-Password-Manager-Extension](https://github.com/khairulrezz4/Machine-Learning-based-Phishing-Detection-On-A-Browser-Password-Manager-Extension)
+
+> **Academic prototype. Do not store real passwords in it.** See [Security Limitations](#-security-limitations).
 
 ---
 
@@ -12,32 +14,34 @@ This project combines:
 - **Machine Learning**: Random Forest classifier trained on 604K+ URLs (65% benign, 35% phishing)
 - **Browser Extension**: React-based UI for password management with phishing alerts
 - **Local Server**: Flask backend serving ML predictions with real-time threat assessment
-- **Encryption**: End-to-end encryption for stored credentials
+- **Encryption**: AES-256-GCM for stored credentials, local to the browser
 
 ### Key Features
 ✅ Real-time phishing URL detection  
 ✅ Password vault with encryption  
 ✅ Risk indicator with color-coded warnings  
 ✅ Login form detection  
-✅ Browser history analysis  
-✅ Detailed threat scoring  
+✅ Security event log  
+✅ Phishing probability score  
 
 ---
 
-## 📦 Large Files (Google Drive)
+## 📦 Large Files
 
-The following files exceed GitHub's size limits and are hosted on Google Drive. Download and place them in the project root:
+These files are too large for git.
 
-| File | Size | Location | Download |
-|------|------|----------|----------|
-| **tarun_tiwari_dataset_balanced.csv** | ~1.5GB | Project root | [Download](https://drive.google.com/uc?id=1MC1LI2pQVxpDQwN8aiIi_r7VWnS0nV2b) |
-| **model.pkl** | ~646MB | `ML/` folder | [Download](https://drive.google.com/uc?id=1qG87kUzN2EruF1OA7X5FFvc2Xds0jOiA) |
+| File | Needed for | Location | Download |
+|------|------------|----------|----------|
+| **model.pkl** (~646MB) | Running the server | `ML/model.pkl` | [Release `model-v1`](https://github.com/khairulrezz4/Machine-Learning-based-Phishing-Detection-On-A-Browser-Password-Manager-Extension/releases/download/model-v1/model.pkl) |
+| **tarun_tiwari_dataset_balanced.csv** | Retraining only | Project root | [Google Drive](https://drive.google.com/uc?id=1MC1LI2pQVxpDQwN8aiIi_r7VWnS0nV2b) |
 
-**Setup Instructions:**
+`model.pkl` SHA-256: `15825c33bd49718e7e36f4ca0395e1d932f3d935d7362924b29de71af70c3d13`
+
+Loading a pickle file can run arbitrary code. Verify the checksum before you start the server:
+
 ```bash
-# After downloading from Google Drive, place files at:
-# 1. tarun_tiwari_dataset_balanced.csv -> project_root/tarun_tiwari_dataset_balanced.csv
-# 2. model.pkl                          -> project_root/ML/model.pkl
+sha256sum ML/model.pkl                 # Linux, macOS, Git Bash
+Get-FileHash ML\model.pkl             # PowerShell
 ```
 
 ---
@@ -61,19 +65,19 @@ For the extension, download `rf-password-manager.zip` from the latest release, u
 ## 🚀 Quick Start
 
 ### Prerequisites
-- Python 3.10+
-- Node.js 14+
+- Python 3.10 to 3.13
+- Node.js 20.19+ or 22.12+
 - Google Chrome/Chromium browser
 - Git
 
 ### 1. Clone Repository
 ```bash
-git clone https://github.com/khairulrezz4/Random-Forest-Phishing-Detection-on-Browser-Password-Manager-Extension-2025.git
-cd Random-Forest-Phishing-Detection-on-Browser-Password-Manager-Extension-2025
+git clone https://github.com/khairulrezz4/Machine-Learning-based-Phishing-Detection-On-A-Browser-Password-Manager-Extension.git
+cd Machine-Learning-based-Phishing-Detection-On-A-Browser-Password-Manager-Extension
 ```
 
-### 2. Download Large Files from Google Drive
-Download the two files from Google Drive links above and place them in correct locations.
+### 2. Download the Model
+Download `model.pkl` to `ML/` and verify its checksum (see [Large Files](#-large-files)).
 
 ### 3. Setup ML Backend
 ```bash
@@ -86,7 +90,7 @@ python server.py
 ### 4. Setup Browser Extension
 ```bash
 cd rf-password-manager
-npm install
+npm ci
 npm run build
 ```
 
@@ -104,12 +108,12 @@ Then load in Chrome:
 ├── README.md                              # This file
 ├── PROJECT_MODEL_AND_DATASET.md          # Dataset documentation
 ├── TESTING_EXECUTION_GUIDE.md            # Testing instructions
-├── CHAPTER_4_SYSTEM_DEVELOPMENT.md       # Development details
 │
 ├── ML/                                   # Machine Learning Pipeline
 │   ├── server.py                         # Flask prediction server
 │   ├── pipeline_phishing.py              # Training & evaluation pipeline
-│   ├── model.pkl                         # Trained model (from Google Drive)
+│   ├── model.pkl                         # Trained model (downloaded)
+│   ├── Dockerfile                        # API container image
 │   ├── model_config.json                 # Configuration & thresholds
 │   ├── requirements.txt                  # Python dependencies
 │   ├── metrics_report.txt                # Training metrics
@@ -120,13 +124,13 @@ Then load in Chrome:
 │   │   ├── manifest.json                 # Chrome extension manifest
 │   │   ├── background.js                 # Background script
 │   │   ├── detectLogin.js                # Login detection
-│   │   └── icons/                        # Extension icons
+│   │   └── icon*.png                     # Extension icons
 │   ├── src/
 │   │   ├── App.jsx                       # Main app
 │   │   ├── components/                   # UI components
 │   │   └── utils/
 │   │       ├── api.js                    # Server API client
-│   │       ├── encryption.js            # AES-256 encryption
+│   │       ├── encryption.js            # AES-256-GCM encryption
 │   │       ├── chrome.js                # Chrome API wrapper
 │   │       ├── pinAuth.js               # PIN authentication
 │   │       └── eventLogger.js           # Event logging
@@ -137,27 +141,19 @@ Then load in Chrome:
 │   ├── system_architecture.puml
 │   └── activity_diagram.puml
 │
-├── tarun_tiwari_dataset_balanced.csv    # Main dataset (from Google Drive)
-└── phishing_site_urls.csv
+├── extension-prototype-v0.1/             # Early prototype, not used
+├── .github/                              # CI/CD pipeline
+└── tarun_tiwari_dataset_balanced.csv     # Main dataset (downloaded)
 ```
 
 ---
 
 ## 🤖 Machine Learning Pipeline
 
-### Features Used
-The model uses **27 features** extracted from URLs:
-- Lexical features (URL length, domain length, etc.)
-- Structural features (slashes, dots, hyphens, etc.)
-- Entropy-based features
-- Keyword presence detection
-- Special character analysis
-
-See `ML/metrics_report.txt` for complete feature list.
-
 ### Model
-- **Algorithm:** Random Forest Classifier
-- **Features:** 30+ lexical, structural, and entropy-based features
+- **Algorithm:** Random Forest classifier
+- **Features:** 27 URL features after selection (length and structure counts, entropy, keyword, brand, TLD and free-hosting flags)
+- **Extractor:** `extract_url_features` in `ML/pipeline_phishing.py`, shared by training and server
 - **Output:** `ML/model.pkl`
 
 ### Training
@@ -258,7 +254,11 @@ Check server and model status.
   "model_loaded": true,
   "feature_count": 27,
   "phishing_threshold": 0.5,
+  "model_bundle": "model.pkl",
+  "has_scaler": true,
+  "feature_names": [ "..." ],
   "cache_size": 150,
+  "cache_hits": 150,
   "timestamp": "2026-02-04T10:30:00"
 }
 ```
@@ -268,47 +268,25 @@ Check server and model status.
 ## 🛡️ Extension Features
 
 ### Password Vault
-- AES-256 encryption
-- PIN-based access control
-- Master password protection
-- Auto-clear on timeout
+- AES-256-GCM, key derived from the PIN with PBKDF2-SHA256 (100,000 iterations)
+- 4 to 6 character PIN
+- Unlock session lasts 30 minutes
+- Turning the manager off locks the vault
 
-### Real-time Risk Assessment
-- URL analysis on every login
-- Color-coded risk indicators:
-  - 🟢 Green: Safe (probability < 0.5)
-  - 🔴 Red: Phishing (probability ≥ 0.5)
-- Detailed threat scoring
+### Risk Assessment
+- Checks the active tab and sites being saved
+- 🟢 Safe (probability < threshold), 🔴 Phishing (probability ≥ threshold)
 
 ### Login Detection
-- Automatic form detection
-- URL validation before submission
-- Security event logging
+- Detects password forms, including in iframes
+- Fills saved credentials
+- Logs the last 500 events in browser storage
 
 ---
 
 ### Requirements
 
-**Python (ML Backend)**
-```
-flask==3.0.3
-flask-cors==4.0.0
-scikit-learn==1.5.2
-pandas==2.2.2
-numpy==1.26.4
-joblib==1.4.2
-matplotlib==3.9.0
-seaborn==0.13.2
-requests==2.32.3
-```
-
-**Node.js (Browser Extension)**
-```
-react@^19.1.1
-react-dom@^19.1.1
-vite@^7.1.7
-lucide-react@^0.553.0
-```
+Pinned versions are in [ML/requirements.txt](ML/requirements.txt) and [rf-password-manager/package.json](rf-password-manager/package.json).
 
 ---
 
@@ -317,13 +295,16 @@ lucide-react@^0.553.0
 ### ML Tests
 ```bash
 cd ML
-python test_openphish.py        # Test on live phishing URLs
-python test_batch.py            # Batch prediction test
+python test_openphish.py          # Live OpenPhish feed (server must be running)
+python test_openphish_sample.py   # Fixed sample of phishing URLs
 ```
 
-### Extension Tests
+These are manual checks against a running server, not automated tests.
+
+### Extension Build Check
 ```bash
 cd rf-password-manager
+npm ci
 npm run build
 ```
 
@@ -346,22 +327,24 @@ See [TESTING_EXECUTION_GUIDE.md](TESTING_EXECUTION_GUIDE.md) for detailed proced
 
 See `ML/metrics_report.txt` for full details.
 
-### Server Performance
-- Prediction latency: 50-100ms per URL
-- Batch processing: Up to 100 URLs per request
-- Prediction caching: 30-minute TTL on recent URLs
-- Cache size: 1000 recent URLs in memory
-- Memory: ~2GB (model + features)
+### Server Limits
+- Batch: up to 100 URLs per request
+- Cache: 1000 recent URLs, 30-minute TTL
 
 ---
 
-## 🔐 Security Best Practices
+## 🔐 Security Limitations
 
-✅ Use strong PINs (minimum 6 digits)  
-✅ Keep Chrome and extension updated  
-✅ Enable browser security extensions  
-✅ Review stored passwords regularly  
-✅ Local-only storage (no cloud sync)  
+This is a prototype. Known weaknesses:
+
+- **PIN protects little.** Its unsalted SHA-256 hash is in `chrome.storage.local`. A 4 to 6 digit PIN can be brute-forced quickly.
+- **Unlocked PIN is recoverable.** During a session the PIN is stored with XOR obfuscation, not encryption. Anyone who can read the browser profile can recover it and decrypt the vault.
+- **Some metadata is not encrypted.** Each entry keeps its favicon URL (which reveals the site), risk score and URL features in plain text. The event log also records site URLs.
+- **The API has no authentication.** Keep it bound to `127.0.0.1`.
+- **Detection uses the URL only.** A "safe" result does not prove a site is safe.
+- **Broad browser access.** The extension runs on every `http` and `https` page.
+
+Use a unique test PIN and test credentials only.
 
 ---
 
@@ -369,7 +352,6 @@ See `ML/metrics_report.txt` for full details.
 
 - [PROJECT_MODEL_AND_DATASET.md](PROJECT_MODEL_AND_DATASET.md) - Dataset & model details
 - [TESTING_EXECUTION_GUIDE.md](TESTING_EXECUTION_GUIDE.md) - Testing procedures
-- [CHAPTER_4_SYSTEM_DEVELOPMENT.md](CHAPTER_4_SYSTEM_DEVELOPMENT.md) - Development notes
 
 ---
 
@@ -383,8 +365,8 @@ ls ML/model.pkl
 # Check Python dependencies
 pip install -r ML/requirements.txt
 
-# Run with debug output
-python ML/server.py --debug
+# Run from the ML folder so the model and config are found
+cd ML && python server.py
 ```
 
 ### Extension not detecting predictions
@@ -393,7 +375,7 @@ python ML/server.py --debug
 3. Verify `http://localhost:5000/health` is accessible
 
 ### Model prediction errors
-1. Verify `tarun_tiwari_dataset_balanced.csv` is downloaded
+1. Verify the `model.pkl` checksum
 2. Check `ML/model_config.json` exists
 3. See `ML/metrics_report.txt` for model info
 
@@ -424,5 +406,5 @@ This project was developed for Final Year Project 2 subject and under Universiti
 
 ---
 
-**Last Updated:** February 3, 2026  
+**Last Updated:** December 5, 2026  
 **Status:** Active Development
