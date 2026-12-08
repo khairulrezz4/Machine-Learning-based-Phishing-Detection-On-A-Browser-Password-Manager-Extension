@@ -33,7 +33,7 @@ jobs:
       id-token: write
       pull-requests: read
       security-events: write
-    uses: khairulrezz4/my-devsecops-project/.github/workflows/DEVSECOPS_WORKFLOW_MAIN.yml@d2694ab18e58aa57a55c8b7cfed10895d82460ec # develop, PR #16
+    uses: khairulrezz4/my-devsecops-project/.github/workflows/DEVSECOPS_WORKFLOW_MAIN.yml@main
     with:
       runtime: node
       runtime-version: '22'
@@ -53,7 +53,7 @@ jobs:
     permissions:
       contents: read
       packages: write
-    uses: khairulrezz4/my-devsecops-project/.github/workflows/reusable-container.yml@d2694ab18e58aa57a55c8b7cfed10895d82460ec # develop, PR #16
+    uses: khairulrezz4/my-devsecops-project/.github/workflows/reusable-container.yml@main
     with:
       context: ML
       image-name: phishing-api
@@ -68,7 +68,7 @@ jobs:
     permissions:
       actions: read
       contents: write
-    uses: khairulrezz4/my-devsecops-project/.github/workflows/reusable-release.yml@d2694ab18e58aa57a55c8b7cfed10895d82460ec # develop, PR #16
+    uses: khairulrezz4/my-devsecops-project/.github/workflows/reusable-release.yml@main
     with:
       artifact-name: rf-password-manager-dist
       artifact-sha256: ${{ needs.devsecops.outputs['artifact-sha256'] }}
